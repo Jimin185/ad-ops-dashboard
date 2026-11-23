@@ -14,7 +14,7 @@ export async function proxy(request: NextRequest) {
   const password = process.env.DASHBOARD_PASSWORD;
   if (!password) return NextResponse.next(); // 변수 미설정이면 기존처럼 공개 (잠금 해제 상태)
   const { pathname } = request.nextUrl;
-  if (pathname === "/login" || pathname.startsWith("/api/login") || pathname.startsWith("/api/cron/")) return NextResponse.next();
+  if (pathname === "/login" || pathname === "/privacy" || pathname.startsWith("/api/login") || pathname.startsWith("/api/cron/")) return NextResponse.next();
 
   const expected = await sha256(`${password}|desker-dash-v1`);
   if (request.cookies.get("dash_auth")?.value === expected) return NextResponse.next();
