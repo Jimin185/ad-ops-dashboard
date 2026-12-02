@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 // 네이버 SA 키워드 입찰가 일괄 변경. POST { customerId, items: [{ nccKeywordId, nccAdgroupId, bidAmt }] }
-// 안전장치: 한 번에 200개, 입찰가 70~5,000원(10원 단위). 변경 후 결과는 /api/sa/probe 로 재조회해 확인한다.
+// 안전장치: 한 번에 200개, 입찰가 70~100,000원(10원 단위). 변경 후 결과는 /api/sa/probe 로 재조회해 확인한다.
 export async function POST(request: Request) {
   return withNaverSaAccounts(request, async () => {
     try {
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
       for (const item of items) {
         const bid = Number(item.bidAmt);
         if (!item.nccKeywordId || !item.nccAdgroupId) return Response.json({ error: "nccKeywordId, nccAdgroupId가 필요합니다." }, { status: 400 });
-        if (!Number.isInteger(bid) || bid < 70 || bid > 5000 || bid % 10 !== 0) return Response.json({ error: `입찰가는 70~5,000원, 10원 단위여야 해요 (${item.nccKeywordId}: ${item.bidAmt}).` }, { status: 400 });
+        if (!Number.isInteger(bid) || bid < 70 || bid > 100000 || bid % 10 !== 0) return Response.json({ error: `입찰가는 70~100,000원, 10원 단위여야 해요 (${item.nccKeywordId}: ${item.bidAmt}).` }, { status: 400 });
       }
       const payload = items.map((item) => ({ nccKeywordId: item.nccKeywordId, nccAdgroupId: item.nccAdgroupId, bidAmt: Number(item.bidAmt), useGroupBidAmt: false }));
       const result = await naverRequest("PUT", "/ncc/keywords?fields=bidAmt", payload, customerId);
